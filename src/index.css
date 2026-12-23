@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --levecs-blue: #0057e1;
+    --levecs-electric: #1a73ff;
+    --levecs-navy: #0b144f;
+    --levecs-canvas: #fafbfd;
+    --levecs-ink: #070b14;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    background-color: #fafbfd;
+    color: #070b14;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: #fafbfd;
+    color: #070b14;
+  }
+}
+
+.bg-dots-light {
+  background-image: radial-gradient(rgba(0, 87, 225, 0.11) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Harmonious Porcelain Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fafbfd;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0057e1;
+}
+
+/* Soft edge fade for integrated partner marquee */
+.marquee-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 10%,
+    black 90%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 10%,
+    black 90%,
+    transparent 100%
+  );
+}
