@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Defense360Explorer } from './components/Defense360Explorer';
 import { DiagnosticModal } from './components/DiagnosticModal';
+import { FloatingConversionSuite } from './components/FloatingConversionSuite';
 import { FooterCTA } from './components/FooterCTA';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
@@ -82,6 +83,9 @@ export const App: React.FC = () => {
         initialTopic={selectedTopic}
         onClose={() => setModalOpen(false)}
       />
+
+      {/* Floating WhatsApp + Wix Inbox Live Chat (with Form) + Brochure Pop-up */}
+      <FloatingConversionSuite isDiagnosticOpen={modalOpen} />
     </div>
   );
 };

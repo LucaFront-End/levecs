@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, MessageCircle, Send, X } from 'lucide-react';
 import { SITE_CONFIG } from '../data/levecsContent';
+import { registerWixLead } from '../lib/wixHeadless';
 
 interface DiagnosticModalProps {
   isOpen: boolean;
@@ -35,6 +36,13 @@ export const DiagnosticModal: React.FC<DiagnosticModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    void registerWixLead({
+      source: 'diagnostic-modal',
+      name,
+      email,
+      company,
+      topic,
+    });
     setSubmitted(true);
   };
 

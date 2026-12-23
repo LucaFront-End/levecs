@@ -127,6 +127,18 @@ export const FooterCTA: React.FC<FooterCTAProps> = ({ onOpenContact }) => {
                 </li>
               ))}
               <li>
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(new CustomEvent('levecs:open-brochure'))
+                  }
+                  className="inline-flex items-center gap-1 transition-colors hover:text-[#0057E1]"
+                >
+                  <span>Brochure PDF</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+              </li>
+              <li>
                 <a
                   href={SITE_CONFIG.supportPortalUrl}
                   target="_blank"
