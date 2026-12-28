@@ -32,7 +32,9 @@ function scrollToHashElement(hash: string) {
   const tryScroll = () => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // El recorrido desde la portada atraviesa varias secciones sticky.
+      // Al saltar al mapa, evitar que la carga intermedia interrumpa el scroll.
+      el.scrollIntoView({ behavior: id === 'cobertura' ? 'instant' : 'smooth', block: 'start' });
       return;
     }
     attempts += 1;
