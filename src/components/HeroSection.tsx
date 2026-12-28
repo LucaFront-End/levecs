@@ -1,9 +1,13 @@
-import React, { useRef, useState } from 'react';
-import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useInView, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { PARTNERS } from '../data/levecsContent';
 import { RouterLink } from '../lib/router';
-import { HeroKineticSculpture } from './HeroKineticSculpture';
+import './hero/hero.css';
+
+const HeroKineticSculpture = React.lazy(() =>
+  import('./HeroKineticSculpture').then(({ HeroKineticSculpture }) => ({ default: HeroKineticSculpture }))
+);
 
 interface HeroSectionProps {
   onOpenContact: () => void;
@@ -14,7 +18,7 @@ const EXPLODED_STRATA = [
     layerIndex: 0,
     code: '01 · ESTRATO SUPERIOR',
     title: 'Ciberseguridad MSSP 360°',
-    detail: 'Escudo de cristal activo que neutraliza amenazas antes de tocar tu entorno.',
+    detail: 'Monitoreo de amenazas y respuesta a incidentes desde el CyberSOC.',
     to: '/servicios/ciberseguridad-mssp',
   },
   {
@@ -35,42 +39,63 @@ const EXPLODED_STRATA = [
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
   const heroTrackRef = useRef<HTMLElement>(null);
+  const visible = useInView(heroTrackRef);
   const [hoveredLayer, setHoveredLayer] = useState<number | null>(null);
   const [actStage, setActStage] = useState<1 | 2>(1);
+  const [stacked, setStacked] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width:1023px) and (min-height:501px), (max-width:539px)');
+    const update = () => setStacked(query.matches);
+    update();
+    query.addEventListener('change',update);
+    return () => query.removeEventListener('change',update);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: heroTrackRef,
     offset: ['start start', 'end end'],
   });
 
+  // En vertical la pieza se mantiene arriba, así que se puede presentar
+  // cada estrato en cuanto se abre, sin esperar al desplazamiento lateral.
+  const exit = stacked ? .27 : .21;
+  const enter = stacked ? .27 : .54;
+  const shown = stacked ? .44 : .7;
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    const nextStage = v >= 0.48 ? 2 : 1;
+    const nextStage = v >= enter ? 2 : 1;
     if (nextStage !== actStage) setActStage(nextStage);
   });
 
-  // 3-Beat Non-Overlapping Choreography:
-  // Beat 1 (0.00 -> 0.21): Act 1 text exits cleanly BEFORE 3D model glides across center
-  const act1Opacity = useTransform(scrollYProgress, [0, 0.21], [1, 0]);
-  const act1Y = useTransform(scrollYProgress, [0, 0.21], [0, -26]);
+  const act1Opacity = useTransform(scrollYProgress, [0, exit], [1, 0]);
+  const act1Y = useTransform(scrollYProgress, [0, exit], [0, stacked ? -8 : -26]);
   const act1PointerEvents = useTransform(scrollYProgress, (v) =>
-    v < 0.2 ? 'auto' : 'none'
+    v < exit ? 'auto' : 'none'
   );
 
-  // Beat 2 (0.20 -> 0.56): 3D model glides right -> left and opens into 3 exploded strata
-  // Beat 3 (0.54 -> 0.70): Act 2 callouts + integrated partner logos enter smoothly
-  const act2Opacity = useTransform(scrollYProgress, [0.54, 0.7, 1], [0, 1, 1]);
-  const act2Y = useTransform(scrollYProgress, [0.54, 0.7], [16, 0]);
+  const act2Opacity = useTransform(scrollYProgress, [enter, shown], [0, 1]);
+  const act2Y = useTransform(scrollYProgress, [enter, shown], [16, 0]);
   const act2PointerEvents = useTransform(scrollYProgress, (v) =>
-    v >= 0.54 ? 'auto' : 'none'
+    v >= enter ? 'auto' : 'none'
   );
 
   const cueOpacity = useTransform(scrollYProgress, [0, 0.1], [1, 0]);
+  const cueVisibility = useTransform(scrollYProgress, (v) => v < .1 ? 'visible' : 'hidden');
+  const openLayers = () => {
+    const track = heroTrackRef.current;
+    if (!track) return;
+    const distance = track.offsetHeight - window.innerHeight;
+    window.scrollTo({
+      top: window.scrollY + track.getBoundingClientRect().top + distance * .8,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  };
   const partnerTrack = [...PARTNERS, ...PARTNERS];
 
   return (
     <section
       id="inicio"
       ref={heroTrackRef}
+      data-active={visible}
       className="relative h-[245vh] bg-[#FAFBFD] text-[#070B14]"
     >
       {/* Sticky Full-Viewport Gallery Stage */}
@@ -86,21 +111,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
         />
 
         {/* Viewport-Aware 3D Architecture */}
-        <HeroKineticSculpture
-          scrollProgress={scrollYProgress}
-          activeLayer={hoveredLayer}
-        />
+        <React.Suspense fallback={null}>
+          <HeroKineticSculpture
+            scrollProgress={scrollYProgress}
+            activeLayer={hoveredLayer}
+          />
+        </React.Suspense>
 
         {/* ===================================================================
             ACT 1: Editorial Opening
            =================================================================== */}
         <motion.div
+          aria-hidden={actStage !== 1}
           style={{
             opacity: act1Opacity,
             y: act1Y,
             pointerEvents: act1PointerEvents,
           }}
-          className="absolute inset-0 z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-end px-6 pb-10 pt-[44svh] sm:px-10 sm:pb-12 lg:justify-center lg:px-12 lg:pb-0 lg:pt-14"
+          className="hero-opening absolute inset-0 z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-center px-6 pb-[84px] pt-[44svh] sm:px-10 lg:px-12 lg:pb-0 lg:pt-14"
         >
           <div className="w-full max-w-lg lg:w-[46%] lg:max-w-[500px]">
             <motion.div
@@ -110,7 +138,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
               className="flex items-center gap-3"
             >
               <span className="h-px w-6 bg-[#0057E1]" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.26em] text-slate-500">
+              <span className="font-mono text-[9px] uppercase tracking-[0.17em] text-slate-500 sm:text-[10px] sm:tracking-[0.26em]">
                 Arquitectura de Continuidad · 24/7
               </span>
             </motion.div>
@@ -146,12 +174,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-7 flex flex-wrap items-center gap-5 lg:mt-8"
+              className="hero-actions mt-6 flex flex-wrap items-center gap-3 sm:gap-5 lg:mt-8"
             >
               <button
                 type="button"
                 onClick={onOpenContact}
-                className="group inline-flex items-center gap-3 rounded-full bg-[#070B14] py-2 pl-5 pr-2 text-[13px] font-medium text-white shadow-[0_14px_34px_-10px_rgba(7,11,20,0.32)] transition-all duration-500 hover:bg-[#0057E1] hover:shadow-[0_18px_40px_-10px_rgba(0,87,225,0.45)] sm:py-2.5 sm:pl-6 sm:pr-2.5"
+                tabIndex={actStage === 1 ? 0 : -1}
+                className="group inline-flex items-center gap-2 rounded-full bg-[#070B14] py-2 pl-4 pr-2 text-xs font-medium text-white shadow-[0_14px_34px_-10px_rgba(7,11,20,0.32)] transition-all duration-500 hover:bg-[#0057E1] hover:shadow-[0_18px_40px_-10px_rgba(0,87,225,0.45)] sm:gap-3 sm:py-2.5 sm:pl-6 sm:pr-2.5 sm:text-[13px]"
               >
                 <span>Iniciar conversación</span>
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#070B14] transition-transform duration-500 group-hover:rotate-45 group-hover:text-[#0057E1] sm:h-8 sm:w-8">
@@ -161,7 +190,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
 
               <a
                 href="#ecosistemas"
-                className="group relative py-1 text-[13px] font-normal text-slate-600 transition-colors hover:text-[#070B14]"
+                tabIndex={actStage === 1 ? 0 : -1}
+                className="group relative py-1 text-xs font-normal text-slate-600 transition-colors hover:text-[#070B14] sm:text-[13px]"
               >
                 <span>Explorar ecosistemas</span>
                 <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-50 bg-[#0057E1]/50 transition-transform duration-300 group-hover:scale-x-100 group-hover:bg-[#0057E1]" />
@@ -174,12 +204,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
             ACT 2: Exploded 3-Strata Breakdown + Integrated Partner Logos Dock
            =================================================================== */}
         <motion.div
+          aria-hidden={actStage !== 2}
           style={{
             opacity: act2Opacity,
             y: act2Y,
             pointerEvents: act2PointerEvents,
           }}
-          className="absolute inset-0 z-10 flex h-full w-full flex-col justify-between pt-[42svh] lg:pt-20"
+          className="hero-layers absolute inset-0 z-10 flex h-full w-full flex-col justify-between pt-[42svh] lg:pt-20"
         >
           {/* Upper/Main Area: Right-aligned 3-Strata Callouts */}
           <div className="mx-auto flex w-full max-w-7xl flex-1 items-center px-6 sm:px-10 lg:px-12">
@@ -201,8 +232,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
                     <RouterLink
                       key={stratum.code}
                       to={stratum.to}
+                      tabIndex={actStage === 2 ? 0 : -1}
                       onMouseEnter={() => setHoveredLayer(stratum.layerIndex)}
                       onMouseLeave={() => setHoveredLayer(null)}
+                      onFocus={() => setHoveredLayer(stratum.layerIndex)}
+                      onBlur={() => setHoveredLayer(null)}
                       className="group flex items-center gap-3.5"
                     >
                       <div className="hidden items-center lg:flex">
@@ -250,7 +284,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
           </div>
 
           {/* Integrated Partner Logos Horizon Dock (Part of the 3-Strata Stage!) */}
-          <div className="mx-auto w-full max-w-7xl px-6 pb-5 pt-2 sm:px-10 sm:pb-7 lg:px-12">
+          <div className="hero-partners mx-auto w-full max-w-7xl px-6 pb-5 pt-2 sm:px-10 sm:pb-7 lg:px-12">
             <div className="flex flex-col items-center gap-4 border-t border-slate-200/80 pt-4 sm:flex-row sm:gap-10 sm:pt-5">
               <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.24em] text-slate-400">
                 Tecnologías integradas
@@ -277,11 +311,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
         </motion.div>
 
         {/* Minimalist Act 1 Scroll Cue */}
-        <motion.div
-          style={{ opacity: cueOpacity }}
-          className="pointer-events-none absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1.5 lg:flex"
+        <motion.button
+          type="button"
+          onClick={openLayers}
+          style={{ opacity: cueOpacity, visibility: cueVisibility }}
+          className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-slate-500 hover:text-[#0057E1] focus-visible:outline-blue-600 lg:flex"
         >
-          <span className="font-mono text-[9px] uppercase tracking-[0.28em] text-slate-400">
+          <span className="font-mono text-[9px] uppercase tracking-[0.28em]">
             Desglosar estratos
           </span>
           <div className="h-7 w-px overflow-hidden bg-slate-200">
@@ -291,7 +327,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
               className="h-1/2 w-full bg-[#0057E1]"
             />
           </div>
-        </motion.div>
+        </motion.button>
       </div>
     </section>
   );

@@ -14,6 +14,8 @@ import { useRouter } from './lib/router';
 import { ServiceDetailPage } from './pages/ServiceDetailPage';
 import { ServicesOverviewPage } from './pages/ServicesOverviewPage';
 
+const IndividualServicePage = React.lazy(() => import('./pages/IndividualServicePage'));
+
 export const App: React.FC = () => {
   const { pathname } = useRouter();
   const [modalOpen, setModalOpen] = useState(false);
@@ -30,8 +32,24 @@ export const App: React.FC = () => {
     }
 
     if (pathname.startsWith('/servicios/')) {
-      const slug = pathname.replace('/servicios/', '').split('/')[0];
+      const [slug, id, ...extra] = pathname.slice('/servicios/'.length).split('/');
       const matched = getServiceBySlug(slug);
+      if (id) {
+        const capability = matched?.capabilities.find((item) => item.id === id);
+        if (!matched || !capability || extra.length) {
+          return <ServicesOverviewPage onOpenContact={openContact} />;
+        }
+        return (
+          <React.Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+            <IndividualServicePage
+              key={pathname}
+              category={matched}
+              service={capability}
+              onOpenContact={openContact}
+            />
+          </React.Suspense>
+        );
+      }
       if (matched) {
         return (
           <ServiceDetailPage

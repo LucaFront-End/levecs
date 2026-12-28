@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { RouterLink } from '@/lib/router';
 import {
   SERVICES_LIST,
+  servicePath,
   type ServiceDetailSpec,
 } from '@/data/servicesData';
 import {
@@ -375,18 +376,17 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                       </div>
 
                       <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-4">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-                          Módulo 0{activeCapIdx + 1} de 0
-                          {service.capabilities.length} · Scrolleá para continuar
-                        </span>
+                        <RouterLink
+                          to={servicePath(service.slug, activeCapability.id)}
+                          aria-label={`Ver servicio: ${activeCapability.name}`}
+                          className="inline-flex items-center gap-2 rounded-full bg-[#070B14] px-4 py-2 text-xs font-medium text-white hover:bg-[#0057E1]"
+                        >
+                          Ver servicio <ArrowUpRight className="size-4" />
+                        </RouterLink>
 
                         <button
                           type="button"
-                          onClick={() =>
-                            onOpenContact(
-                              `${service.shortName} · ${activeCapability.name}`
-                            )
-                          }
+                          onClick={() => onOpenContact(activeCapability.name)}
                           className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#0057E1] hover:underline"
                         >
                           <span>Cotizar este módulo</span>
@@ -441,7 +441,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                 </div>
 
                 <h3 className="mt-3 font-display text-2xl font-light tracking-[-0.025em] text-[#070B14]">
-                  {cap.name}
+                  <RouterLink to={servicePath(service.slug, cap.id)}>{cap.name}</RouterLink>
                 </h3>
                 <p className="mt-2 text-sm font-light leading-relaxed text-slate-500">
                   {cap.summary}
@@ -458,6 +458,13 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                     </div>
                   ))}
                 </div>
+                <RouterLink
+                  to={servicePath(service.slug, cap.id)}
+                  aria-label={`Ver servicio: ${cap.name}`}
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#070B14] px-5 py-3 text-sm text-white hover:bg-[#0057E1]"
+                >
+                  Ver servicio <ArrowUpRight className="size-4" />
+                </RouterLink>
               </motion.article>
             ))}
           </div>

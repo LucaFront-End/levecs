@@ -245,6 +245,8 @@ export const FloatingConversionSuite: React.FC<
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.35 }}
             onClick={() => setBrochureOpen(true)}
+            data-floating="brochure"
+            aria-label="Dossier PDF · Brochure 360°"
             className={cn(
               'group fixed bottom-5 left-5 z-40 items-center gap-2.5 rounded-full border border-slate-200/90 bg-white/95 py-2 pl-3 pr-4 text-left shadow-[0_14px_34px_-12px_rgba(7,11,20,0.16)] backdrop-blur-xl transition-all duration-300 hover:border-[#0057E1]/45 hover:shadow-[0_18px_40px_-12px_rgba(0,87,225,0.24)]',
               chatOpen ? 'hidden sm:inline-flex' : 'inline-flex'
@@ -268,7 +270,7 @@ export const FloatingConversionSuite: React.FC<
       {/* =====================================================================
           2. BOTTOM-RIGHT FLOATING DOCK: WHATSAPP + WIX INBOX LIVE CHAT
          ===================================================================== */}
-      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+      <div data-floating="contact" className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
         {/* WIX INBOX LIVE CHAT POPOVER WINDOW */}
         <AnimatePresence>
           {chatOpen && (
@@ -528,7 +530,8 @@ export const FloatingConversionSuite: React.FC<
           <button
             type="button"
             onClick={() => setChatOpen((prev) => !prev)}
-            aria-label="Abrir chat en vivo"
+            data-floating="chat"
+            aria-label={chatOpen ? 'Cerrar chat' : 'Abrir chat en vivo'}
             className={cn(
               'group relative inline-flex h-12 items-center gap-2.5 rounded-full px-4 text-white shadow-[0_16px_38px_-10px_rgba(7,11,20,0.42)] transition-all duration-300 hover:-translate-y-0.5 sm:px-5',
               chatOpen
@@ -571,7 +574,7 @@ export const FloatingConversionSuite: React.FC<
               exit={{ opacity: 0, scale: 0.96, y: 14 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative grid w-full max-w-2xl grid-cols-1 overflow-hidden rounded-[30px] border border-slate-200/90 bg-white shadow-[0_36px_100px_-24px_rgba(7,11,20,0.4)] md:grid-cols-12"
+              className="relative grid max-h-[calc(100dvh-2rem)] w-full max-w-2xl grid-cols-1 overflow-y-auto overscroll-contain rounded-[30px] border border-slate-200/90 bg-white shadow-[0_36px_100px_-24px_rgba(7,11,20,0.4)] md:grid-cols-12"
             >
               <button
                 type="button"

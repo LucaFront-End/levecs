@@ -280,7 +280,7 @@ export const StickyEcosystems: React.FC<StickyEcosystemsProps> = ({ onSelectServ
                         to={PILLAR_ROUTES[pillar.id] ?? '/servicios'}
                         className="group inline-flex items-center gap-2 rounded-full bg-[#070B14] py-2 pl-4 pr-2 text-xs font-medium text-white transition-all hover:bg-[#0057E1]"
                       >
-                        <span>Ver servicio completo</span>
+                        <span>Ver servicios de la categoría</span>
                         <span className="flex size-5 items-center justify-center rounded-full bg-white text-[#070B14] transition-transform group-hover:rotate-45 group-hover:text-[#0057E1]">
                           <ArrowUpRight className="size-3" />
                         </span>

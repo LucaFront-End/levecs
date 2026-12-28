@@ -3,6 +3,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
 } from 'react';
@@ -49,10 +50,28 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({
     typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/'
   );
 
+  // Las rutas nuevas ya tienen el contenido montado aquí. Evitar recorrer
+  // toda la página anterior al abrir una ficha o una sección del inicio.
+  useLayoutEffect(() => {
+    const id = window.location.hash.slice(1);
+    const section = id && document.getElementById(id);
+    if (!section) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
+    const align = () => section.scrollIntoView({ behavior: 'instant', block: 'start' });
+    align();
+    // El navegador restaura la posición del historial después de popstate.
+    const frame = window.requestAnimationFrame(align);
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname]);
+
   useEffect(() => {
     const handlePopState = () => {
-      setPathname(normalizePath(window.location.pathname));
-      if (window.location.hash) {
+      const nextPath = normalizePath(window.location.pathname);
+      if (nextPath !== pathname) {
+        setPathname(nextPath);
+      } else if (window.location.hash) {
         scrollToHashElement(window.location.hash);
       } else {
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -61,7 +80,7 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+  }, [pathname]);
 
   const navigate = useCallback((to: string) => {
     if (typeof window === 'undefined') return;
@@ -90,12 +109,6 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({
     const nextUrl = hashPart ? `${targetPath}#${hashPart}` : targetPath;
     window.history.pushState({}, '', nextUrl);
     setPathname(targetPath);
-
-    if (hashPart) {
-      window.setTimeout(() => scrollToHashElement(hashPart), 80);
-    } else {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
   }, []);
 
   const isActive = useCallback(

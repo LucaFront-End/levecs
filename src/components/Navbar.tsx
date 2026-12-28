@@ -79,7 +79,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
           </RouterLink>
 
           {/* Whisper-clean Desktop Navigation with Services Mega-Dropdown */}
-          <div className="hidden items-center gap-5 lg:flex xl:gap-7">
+          <div className="hidden items-center gap-3 lg:flex xl:gap-6">
             <div
               className="relative"
               onMouseEnter={() => setServicesMenuOpen(true)}
@@ -209,7 +209,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200/90 bg-white/80 text-[#070B14] backdrop-blur-md lg:hidden"
-            aria-label="Abrir menú"
+            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -224,7 +225,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#FAFBFD]/95 px-7 pb-10 pt-28 backdrop-blur-2xl lg:hidden"
+            className="fixed inset-0 z-[45] flex flex-col justify-between overflow-y-auto overscroll-contain bg-[#FAFBFD]/95 px-7 pb-10 pt-28 backdrop-blur-2xl lg:hidden"
           >
             <div className="flex flex-col">
               <span className="mb-3 font-mono text-[10px] uppercase tracking-[0.28em] text-slate-400">

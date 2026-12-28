@@ -4,18 +4,21 @@
  * En la Etapa 2 estas estructuras se alimentarán directamente desde colecciones de Wix Data.
  */
 
+import type { ServiceId } from './serviceGuides';
+
 export type ServiceSlug =
   | 'ciberseguridad-mssp'
   | 'cloud-infraestructura'
   | 'redes-telecom';
 
 export interface ServiceCapability {
-  id: string;
+  id: ServiceId;
   code: string;
   name: string;
   shortTag: string;
   summary: string;
   objective: string;
+  example: { title: string; description: string; planning: string };
   bullets: string[];
   metricValue: string;
   metricLabel: string;
@@ -162,6 +165,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
     capabilities: [
       {
         id: 'fwaas',
+        example: {
+          title: 'Una nueva sucursal necesita acceso a tu red',
+          description: 'Al abrir una sede, ventas necesita entrar al sistema comercial y los visitantes solo necesitan internet. LEVECS separa los accesos, administra las reglas y revisa cuáles dejaron de usarse.',
+          planning: 'Número de sedes, enlaces y equipos de firewall actuales.',
+        },
         code: 'MSS-01',
         name: 'Firewall as a Service (FWaaS)',
         shortTag: 'Físico · Virtual · Cloud',
@@ -181,6 +189,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'edr',
+        example: {
+          title: 'Una alerta en la laptop de un colaborador',
+          description: 'El equipo de TI recibe una alerta fuera de horario. LEVECS revisa la actividad del dispositivo, coordina el aislamiento si corresponde y entrega el contexto necesario para atender el incidente.',
+          planning: 'Cantidad de computadoras y servidores, sistemas operativos y solución de protección actual.',
+        },
         code: 'MSS-02',
         name: 'EDR as a Service',
         shortTag: 'Endpoints & Servidores',
@@ -200,6 +213,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'ndr',
+        example: {
+          title: 'Dispositivos que no admiten un agente',
+          description: 'En una planta conviven equipos industriales y computadoras de oficina. La supervisión del tráfico interno permite reconocer actividad fuera de lo habitual y relacionarla con las alertas de otros sistemas.',
+          planning: 'Número de sedes, segmentos de red y tipos de dispositivos conectados.',
+        },
         code: 'MSS-03',
         name: 'NDR as a Service',
         shortTag: 'Tráfico Este-Oeste',
@@ -219,6 +237,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'waf',
+        example: {
+          title: 'Una campaña aumenta el tráfico de tu tienda',
+          description: 'Un comercio recibe más visitas durante una promoción. El equipo ajusta las políticas de protección del sitio y revisa los bloqueos para que los clientes puedan completar sus compras.',
+          planning: 'Aplicaciones y API que deseas proteger, plataforma de alojamiento y volumen aproximado de visitas.',
+        },
         code: 'MSS-04',
         name: 'WAF as a Service',
         shortTag: 'Web Apps & APIs',
@@ -238,6 +261,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'cybersoc-mdr',
+        example: {
+          title: 'Muchas alertas para un solo equipo de TI',
+          description: 'Distintas herramientas generan avisos sobre un mismo evento. Los analistas los reúnen en un caso, valoran el impacto y coordinan la respuesta con los responsables de tu empresa.',
+          planning: 'Herramientas de monitoreo actuales, horario de atención y procesos prioritarios.',
+        },
         code: 'MSS-05',
         name: 'CyberSOC 24×7 & MDR Avanzado',
         shortTag: 'SOC + Investigación + Contención',
@@ -257,6 +285,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'va-pentest',
+        example: {
+          title: 'Una revisión antes de la próxima auditoría',
+          description: 'El área de TI necesita decidir qué corregir primero. Una evaluación con alcance acordado organiza los hallazgos por impacto y presenta recomendaciones para dirección y para los responsables técnicos.',
+          planning: 'Alcance previsto, fecha de la revisión y tipo de informe que necesita tu organización.',
+        },
         code: 'MSS-06',
         name: 'Vulnerabilidades & Pentesting',
         shortTag: 'VA Recurrente + Red Team',
@@ -430,6 +463,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
     capabilities: [
       {
         id: 'lv-cloud',
+        example: {
+          title: 'Producción y pruebas en espacios separados',
+          description: 'Tu equipo necesita probar una nueva versión sin interferir con los usuarios. LEVECS prepara entornos separados en la nube privada y ajusta la capacidad de cada uno según su uso.',
+          planning: 'Cargas de trabajo, consumo de cómputo y almacenamiento, y sedes que necesitan acceso.',
+        },
         code: 'CLD-01',
         name: 'LV-CLOUD Privada & Híbrida',
         shortTag: 'IaaS Dedicado / Compartido',
@@ -449,6 +487,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'aws-azure',
+        example: {
+          title: 'Crece el gasto de nube entre proyectos',
+          description: 'Cuando desarrollo y producción comparten recursos, cuesta explicar el gasto mensual. El equipo revisa el consumo por entorno, propone ajustes y planea los cambios con los responsables de cada aplicación.',
+          planning: 'Proveedor actual, número de entornos y prioridades de migración o de optimización de costos.',
+        },
         code: 'CLD-02',
         name: 'Gestión AWS & Microsoft Azure',
         shortTag: 'Diseño · Migración · FinOps',
@@ -468,6 +511,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'onprem-hci',
+        example: {
+          title: 'Tus servidores llegan al fin de su vida útil',
+          description: 'Una empresa necesita renovar equipos y mantener aplicaciones dentro de sus instalaciones. LEVECS revisa la capacidad actual y diseña una transición por etapas a una plataforma consolidada.',
+          planning: 'Inventario general de servidores, virtualización actual y ventanas disponibles para mantenimiento.',
+        },
         code: 'CLD-03',
         name: 'On-Premise & Hiperconvergencia',
         shortTag: 'Servidores · Virtualización · HCI',
@@ -487,6 +535,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'baas',
+        example: {
+          title: 'Recuperar archivos de una fecha anterior',
+          description: 'Un área sobrescribe una carpeta compartida. El equipo revisa las copias disponibles según la política de retención y coordina con el usuario la recuperación de la versión que necesita.',
+          planning: 'Volumen de datos, frecuencia de cambio y plazo durante el cual necesitas conservar las copias.',
+        },
         code: 'CLD-04',
         name: 'Backup as a Service (BaaS)',
         shortTag: 'Bóveda Inmutable Cloud',
@@ -506,6 +559,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'backup-storage',
+        example: {
+          title: 'Los archivos históricos ocupan el espacio de trabajo',
+          description: 'Una organización acumula documentos de varios años. LEVECS separa la información de uso diario del archivo histórico y establece criterios de conservación y recuperación por área.',
+          planning: 'Capacidad ocupada, crecimiento estimado y necesidades de archivo de cada área.',
+        },
         code: 'CLD-05',
         name: 'Backup & Storage Gestionado',
         shortTag: 'Retención & Archivado',
@@ -691,6 +749,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
     capabilities: [
       {
         id: 'lan-wifi',
+        example: {
+          title: 'Una bodega cambia su distribución',
+          description: 'Al mover estantes y ampliar el área de operación cambian las necesidades de cobertura. El equipo revisa la distribución de la red y separa los accesos de colaboradores, equipos operativos e invitados.',
+          planning: 'Número de sedes, superficie aproximada y cantidad de dispositivos por zona.',
+        },
         code: 'NET-01',
         name: 'Red LAN & WiFi 6E Gestionada',
         shortTag: 'Oficinas · Plantas · Campus',
@@ -710,6 +773,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'ucaas',
+        example: {
+          title: 'La misma extensión en oficina y en casa',
+          description: 'Un equipo alterna entre sucursales y trabajo remoto. La telefonía, las reuniones y los mensajes se integran en una plataforma que acompaña a cada usuario cuando cambia de ubicación.',
+          planning: 'Usuarios, extensiones, sucursales y sistema telefónico actual.',
+        },
         code: 'NET-02',
         name: 'UCaaS · Comunicaciones Unificadas',
         shortTag: 'Voz · Video · Movilidad',
@@ -729,6 +797,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'workplace',
+        example: {
+          title: 'Incorporar personal en distintas ciudades',
+          description: 'Al ingresar nuevos colaboradores, la mesa de ayuda coordina la preparación de equipos, los accesos y las actualizaciones. Después centraliza las solicitudes de soporte del día a día.',
+          planning: 'Cantidad de colaboradores, tipo de dispositivos, ubicaciones y horarios de soporte.',
+        },
         code: 'NET-03',
         name: 'End User & Workplace Management',
         shortTag: 'Puesto de Trabajo Moderno',
@@ -748,6 +821,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'polizas',
+        example: {
+          title: 'El horario de soporte cambia según la operación',
+          description: 'Una oficina trabaja de lunes a viernes y una planta opera también de noche. La póliza permite acordar horarios y responsables de escalamiento de acuerdo con la criticidad de cada plataforma.',
+          planning: 'Plataformas, horarios de operación y procesos que requieren atención fuera del horario hábil.',
+        },
         code: 'NET-04',
         name: 'Pólizas Especializadas 8×5 y 24×7',
         shortTag: 'Respaldo Técnico Formal',
@@ -767,6 +845,11 @@ export const SERVICES_LIST: ServiceDetailSpec[] = [
       },
       {
         id: 'noc',
+        example: {
+          title: 'Una sucursal reporta lentitud intermitente',
+          description: 'El centro de operaciones revisa la evolución del enlace, registra el incidente y coordina su atención. El historial permite identificar recurrencias y dar seguimiento al proveedor.',
+          planning: 'Sedes, enlaces, equipos a supervisar y horarios críticos de la operación.',
+        },
         code: 'NET-05',
         name: 'Centro de Operaciones de Red (NOC)',
         shortTag: 'Supervisión 24×7×365',
@@ -953,6 +1036,10 @@ export const SERVICES_OVERVIEW_FAQS: ServiceFaqItem[] = [
     highlight: '2–4 semanas',
   },
 ];
+
+export function servicePath(category: ServiceSlug, id: string): string {
+  return `/servicios/${category}/${id}`;
+}
 
 export function getServiceBySlug(slug: string): ServiceDetailSpec | undefined {
   return SERVICES_LIST.find((s) => s.slug === slug);

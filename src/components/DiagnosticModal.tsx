@@ -29,10 +29,12 @@ export const DiagnosticModal: React.FC<DiagnosticModalProps> = ({
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (initialTopic) {
-      setTopic(initialTopic);
-    }
-  }, [initialTopic]);
+    if (isOpen) setTopic(initialTopic || TOPICS[0]);
+  }, [initialTopic, isOpen]);
+
+  const topics = initialTopic && !TOPICS.includes(initialTopic)
+    ? [initialTopic, ...TOPICS]
+    : TOPICS;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,7 +69,7 @@ export const DiagnosticModal: React.FC<DiagnosticModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 14 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-slate-200/90 bg-white p-7 text-[#070B14] shadow-[0_32px_90px_-20px_rgba(11,20,79,0.22)] sm:p-9"
+            className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[2rem] border border-slate-200/90 bg-white p-7 text-[#070B14] shadow-[0_32px_90px_-20px_rgba(11,20,79,0.22)] sm:p-9"
           >
             <button
               type="button"
@@ -128,13 +130,14 @@ export const DiagnosticModal: React.FC<DiagnosticModalProps> = ({
                 <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                   <div>
                     <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-                      Ecosistema de interés
+                      Servicio de interés
                     </label>
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      {TOPICS.map((t) => (
+                      {topics.map((t) => (
                         <button
                           key={t}
                           type="button"
+                          aria-pressed={topic === t}
                           onClick={() => setTopic(t)}
                           className={`rounded-full px-3 py-1.5 text-xs transition-all ${
                             topic === t

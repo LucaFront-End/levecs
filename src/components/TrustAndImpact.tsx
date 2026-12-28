@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useInView } from 'framer-motion';
 import { CheckCircle2, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
+import { CoverageMap, CoverageSection, regions } from './CoverageMap';
+import { RouterLink } from '../lib/router';
 import { FEATURED_TESTIMONIAL } from '../data/levecsContent';
 
 interface CarouselSlide {
@@ -60,14 +62,6 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
   },
 ];
 
-// Exact coordinates matched to the 4 embedded sapphire pins on mexico-map.png (viewBox 1000 x 750)
-const MEXICO_NODES = [
-  { id: 'mty', name: 'MTY', full: 'Monterrey · Industria', x: 539, y: 340 },
-  { id: 'bajio', name: 'Bajío', full: 'Bajío · Manufactura', x: 521, y: 432 },
-  { id: 'cdmx', name: 'CDMX', full: 'CDMX · Corporativos', x: 572, y: 511 },
-  { id: 'latam', name: 'LATAM', full: 'Alcance Regional Cloud', x: 845, y: 535 },
-];
-const GDL_ORIGIN = { x: 456, y: 475 };
 
 const LIVE_TICKETS = [
   {
@@ -117,24 +111,38 @@ const AnimatedNumber: React.FC<{ target: number; prefix?: string }> = ({
 };
 
 export const TrustAndImpact: React.FC = () => {
+  const [selectedCity, setSelectedCity] = useState('latam');
+  const activeCity = regions.find((n) => n.id === selectedCity) ?? regions[0];
+
+  return (
+    <>
+      <ImpactPanels activeCity={activeCity} setSelectedCity={setSelectedCity} />
+      <CoverageSection active={activeCity} onSelect={setSelectedCity} />
+    </>
+  );
+};
+
+function ImpactPanels({ activeCity, setSelectedCity }: {
+  activeCity: (typeof regions)[number];
+  setSelectedCity: (id: string) => void;
+}) {
   const [slideIdx, setSlideIdx] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
+  const carousel = useRef<HTMLDivElement>(null);
+  const carouselVisible = useInView(carousel);
   const [centerMode, setCenterMode] = useState<'soc' | 'noc'>('soc');
   const [metricTab, setMetricTab] = useState<'projects' | 'ops'>('projects');
-  const [selectedCity, setSelectedCity] = useState<string>('cdmx');
   const [ticketsHovered, setTicketsHovered] = useState(false);
 
   useEffect(() => {
-    if (carouselPaused) return;
+    if (carouselPaused || !carouselVisible) return;
     const id = window.setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % CAROUSEL_SLIDES.length);
     }, 6000);
     return () => window.clearInterval(id);
-  }, [carouselPaused]);
+  }, [carouselPaused, carouselVisible]);
 
   const currentSlide = CAROUSEL_SLIDES[slideIdx];
-  const activeCity =
-    MEXICO_NODES.find((n) => n.id === selectedCity) || MEXICO_NODES[2];
 
   const barStats =
     metricTab === 'projects'
@@ -191,6 +199,7 @@ export const TrustAndImpact: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
+            ref={carousel}
             onMouseEnter={() => setCarouselPaused(true)}
             onMouseLeave={() => setCarouselPaused(false)}
             className="relative flex flex-col justify-between overflow-hidden rounded-[2rem] border border-slate-200/85 bg-white p-7 shadow-[0_24px_70px_-32px_rgba(11,20,79,0.09)] sm:p-9 md:col-span-2 lg:col-span-7"
@@ -443,7 +452,7 @@ export const TrustAndImpact: React.FC = () => {
           </motion.div>
 
           {/* -----------------------------------------------------------------
-              BENTO 03 (lg:col-span-5): 4K Porcelain Relief Map of México + Optical Arcs
+              BENTO 03 (lg:col-span-5): Resumen de cobertura en México
              ----------------------------------------------------------------- */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -454,17 +463,17 @@ export const TrustAndImpact: React.FC = () => {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400">
-                Cobertura · Hub Jalisco
+                Cobertura · Jalisco
               </span>
               <div className="flex gap-1">
-                {MEXICO_NODES.map((n) => (
+                {regions.map((n) => (
                   <button
                     key={n.id}
                     type="button"
                     onClick={() => setSelectedCity(n.id)}
-                    onMouseEnter={() => setSelectedCity(n.id)}
+                    aria-pressed={activeCity.id === n.id}
                     className={`rounded-full px-2.5 py-0.5 font-mono text-[9.5px] transition-all ${
-                      selectedCity === n.id
+                      activeCity.id === n.id
                         ? 'bg-[#0057E1] text-white'
                         : 'bg-[#FAFBFD] text-slate-500 hover:text-[#070B14]'
                     }`}
@@ -475,81 +484,17 @@ export const TrustAndImpact: React.FC = () => {
               </div>
             </div>
 
-            {/* 4K Porcelain Relief Map + Parabolic Sapphire Flight Arcs */}
-            <div className="relative my-2 aspect-[4/3] w-full">
-              <img
-                src="/assets/bento/mexico-map.png?v=1"
-                alt="Mapa en relieve 3D de cobertura LEVECS en México"
-                loading="lazy"
-                draggable={false}
-                className="pointer-events-none h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(11,20,79,0.08)]"
-              />
-
-              <svg
-                viewBox="0 0 1000 750"
-                className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-              >
-                {MEXICO_NODES.map((node) => {
-                  const isFocused = selectedCity === node.id;
-                  const midX = (GDL_ORIGIN.x + node.x) / 2;
-                  const midY = Math.min(GDL_ORIGIN.y, node.y) - 95;
-                  const arcD = `M ${GDL_ORIGIN.x} ${GDL_ORIGIN.y} Q ${midX} ${midY} ${node.x} ${node.y}`;
-
-                  return (
-                    <g key={node.id}>
-                      <path
-                        d={arcD}
-                        fill="none"
-                        stroke={isFocused ? '#0057E1' : '#93C5FD'}
-                        strokeOpacity={isFocused ? 0.9 : 0.35}
-                        strokeWidth={isFocused ? 3.2 : 1.6}
-                        strokeDasharray={isFocused ? 'none' : '6 6'}
-                      />
-                      {isFocused && (
-                        <>
-                          <motion.path
-                            d={arcD}
-                            fill="none"
-                            stroke="#38BDF8"
-                            strokeWidth="4.5"
-                            strokeDasharray="24 220"
-                            animate={{ strokeDashoffset: [244, 0] }}
-                            transition={{ duration: 1.3, repeat: Infinity, ease: 'linear' }}
-                          />
-                          <motion.circle
-                            cx={node.x}
-                            cy={node.y}
-                            r="18"
-                            fill="none"
-                            stroke="#0057E1"
-                            strokeWidth="2.5"
-                            animate={{ scale: [0.5, 1.8], opacity: [1, 0] }}
-                            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeOut' }}
-                          />
-                        </>
-                      )}
-                    </g>
-                  );
-                })}
-
-                {/* Pulsing Guadalajara Origin Beacon */}
-                <motion.circle
-                  cx={GDL_ORIGIN.x}
-                  cy={GDL_ORIGIN.y}
-                  r="16"
-                  fill="#0057E1"
-                  fillOpacity="0.22"
-                  animate={{ scale: [0.7, 1.6, 0.7], opacity: [0.9, 0.2, 0.9] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                />
-              </svg>
+            <div className="my-2">
+              <CoverageMap active={activeCity} />
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-100 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
               <span className="text-xs font-medium text-[#070B14]">
-                GDL ⇄ {activeCity.full}
+                {activeCity.id === 'latam' ? 'Guadalajara' : `GDL ⇄ ${activeCity.name}`}
               </span>
-              <span className="font-mono text-[10px] text-[#0057E1]">Nacional &amp; LATAM</span>
+              <RouterLink to="/#cobertura" className="py-1 text-xs font-medium text-[#0057E1] hover:underline">
+                Ampliar mapa ↘
+              </RouterLink>
             </div>
           </motion.div>
 
@@ -713,4 +658,4 @@ export const TrustAndImpact: React.FC = () => {
       </div>
     </section>
   );
-};
+}

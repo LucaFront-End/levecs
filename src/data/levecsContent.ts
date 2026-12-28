@@ -99,6 +99,7 @@ export const NAV_ITEMS = [
   { label: 'Ventaja 360°', href: '#defensa-360' },
   { label: 'Metodología', href: '#metodologia' },
   { label: 'Impacto', href: '#impacto' },
+  { label: 'Cobertura', href: '#cobertura' },
 ];
 
 export const PARTNERS = [

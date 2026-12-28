@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { RouterLink } from '@/lib/router';
 import {
   ALL_SERVICE_MODULES,
+  servicePath,
   SERVICES_LIST,
   SERVICES_OVERVIEW_FAQS,
   SERVICES_OVERVIEW_HERO,
@@ -373,17 +374,16 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({
                     {/* Clean Capabilities Preview Chips */}
                     <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                       {srv.capabilities.map((cap) => (
-                        <div
+                        <RouterLink
                           key={cap.id}
-                          className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/75 bg-[#FAFBFD] px-3.5 py-2.5"
+                          to={servicePath(srv.slug, cap.id)}
+                          className="group/link flex items-center justify-between gap-2 rounded-xl border border-slate-200/75 bg-[#FAFBFD] px-3.5 py-2.5 transition-colors hover:border-blue-300 hover:bg-blue-50"
                         >
-                          <span className="truncate text-xs font-medium text-[#070B14]">
+                          <span className="text-xs font-medium text-[#070B14] group-hover/link:text-[#0057E1]">
                             {cap.name}
                           </span>
-                          <span className="shrink-0 font-mono text-[9px] text-[#0057E1]">
-                            {cap.coverage}
-                          </span>
-                        </div>
+                          <ArrowUpRight className="size-4 shrink-0 text-[#0057E1]" />
+                        </RouterLink>
                       ))}
                     </div>
 
@@ -489,7 +489,7 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
                   transition={{ duration: 0.25 }}
-                  className="group flex flex-col justify-between rounded-3xl border border-slate-200/85 bg-white p-6 transition-all duration-300 hover:border-[#0057E1]/35 hover:shadow-[0_20px_50px_-24px_rgba(0,87,225,0.16)]"
+                  className="group relative flex flex-col justify-between rounded-3xl border border-slate-200/85 bg-white p-6 transition-all duration-300 hover:border-[#0057E1]/35 hover:shadow-[0_20px_50px_-24px_rgba(0,87,225,0.16)]"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -515,17 +515,18 @@ export const ServicesOverviewPage: React.FC<ServicesOverviewPageProps> = ({
 
                   <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
                     <RouterLink
-                      to={`/servicios/${mod.pillarSlug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#070B14] transition-colors group-hover:text-[#0057E1]"
+                      to={servicePath(mod.pillarSlug, mod.id)}
+                      aria-label={`Ver servicio: ${mod.name}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#070B14] transition-colors after:absolute after:inset-0 after:rounded-3xl group-hover:text-[#0057E1]"
                     >
-                      <span>{mod.pillarName}</span>
+                      <span>Ver servicio</span>
                       <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                     </RouterLink>
 
                     <button
                       type="button"
                       onClick={() => onOpenContact(mod.name)}
-                      className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400 transition-colors hover:text-[#0057E1]"
+                      className="relative z-10 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500 transition-colors hover:text-[#0057E1]"
                     >
                       Cotizar
                     </button>

@@ -1,0 +1,90 @@
+.hero-orbit {
+  pointer-events:none;
+  position:absolute;
+  width:min(51vw,87svh,806px);
+  aspect-ratio:1;
+  left:calc(50% + min(23vw, 344px)*var(--side));
+  top:calc(50% + var(--lift));
+  transform:translate(-50%,-50%);
+}
+.hero-orbit::before {
+  content:"";position:absolute;inset:-8%;
+  background:radial-gradient(ellipse at 51% 52%,#c7e5ffad 2%,#d7eaff78 31%,#deeaff36 48%,transparent 66%);
+}
+.hero-optics,.hero-optics canvas { width:100%;height:100%;position:absolute;inset:0; }
+.hero-traces { position:absolute; inset:0; width:100%; height:100%; overflow:visible; opacity:.54; }
+.hero-ray { animation: levecs-ray 4s ease-in-out infinite; }
+@keyframes levecs-ray {
+  0% { stroke-dashoffset:-12; opacity:0; }
+  24% { opacity:.86; }
+  84%,100% { stroke-dashoffset:-95; opacity:0; }
+}
+.hero-optics canvas { animation: optical-intro .74s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes optical-intro {
+  from { opacity:0; transform:translateY(16px) scale(.965); }
+  to { opacity:1; transform:none; }
+}
+#inicio h1 { font-size:clamp(1.73rem,8.9vw,3.4rem); word-spacing:.055em; }
+#inicio h1 span { letter-spacing:-.025em; }
+@media(min-width:1024px) {
+  #inicio h1 { font-size:min(4.38vw,67px); white-space:nowrap; line-height:1.10; }
+}
+@media(max-width:1023px) {
+  .hero-layers > div:first-child { flex:0 1 auto; margin-block:auto; }
+  #inicio .hero-partners { padding-bottom:75px; }
+  .hero-partners > div { padding-top:9px; gap:6px; }
+  .hero-partners > div > span { display:none; }
+  .hero-orbit {
+    width:min(89vw,41svh,480px);
+    top:calc(28.8svh + var(--lift)*.62);
+    left:50%;
+  }
+}
+@media(max-width:1023px) and (max-height:740px) {
+  .hero-orbit { width:min(81vw,35svh);top:calc(28svh + var(--lift)*.46); }
+  .hero-layers > div:first-child { margin-top:3px; }
+  .hero-layers a > div:last-child { padding-block:6px; }
+  .hero-layers > div:first-child > div > div:first-child { margin-bottom:6px; }
+  #inicio .hero-partners { padding-top:0; padding-bottom:70px; }
+  .hero-partners > div { padding-top:3px; }
+}
+@media (max-width:365px), (max-width:1023px) and (max-height:645px) {
+  #inicio .hero-opening, .hero-layers > div:first-child { padding-inline:16px; }
+  .hero-opening > div > p { margin-top:12px; font-size:13px; line-height:1.5; }
+  #inicio .hero-actions { margin-top:16px; gap:8px; }
+  .hero-actions > :is(a,button) { font-size:11px; }
+  .hero-actions > button { padding:6px 6px 6px 11px; gap:5px; }
+  .hero-layers > div:first-child > div > div:first-child > span { font-size:9px; letter-spacing:.16em; }
+  .hero-layers h2 { font-size:18px; }
+  .hero-layers a > div:last-child { padding:5px 12px; }
+  .hero-layers a p { font-size:13px; }
+  .hero-layers a p:last-child { display:none; }
+}
+@media(max-width:1023px) and (max-height:585px) {
+  #inicio .hero-partners { display:none; }
+  #inicio .hero-opening { padding-bottom:62px; }
+  .hero-orbit { width:30svh; top:calc(29svh + var(--lift)*.46); }
+}
+@media(max-height:500px) and (min-width:540px) {
+  #inicio h1 { font-size:clamp(24px,4.6vw,44px); margin-top:6px; }
+  #inicio .hero-opening, #inicio .hero-layers { padding: 65px 0 51px; justify-content:center; }
+  #inicio .hero-opening { padding-inline:4vw; }
+  .hero-opening > div { max-width:50%; }
+  .hero-opening > div > p { font-size:12px; }
+  .hero-layers > div:first-child { margin:0; }
+  .hero-layers > div:first-child > div { width:52%; margin-left:auto; }
+  .hero-layers a p:last-child, .hero-layers h2, .hero-partners, .hero-opening > div > div:first-child { display:none; }
+  .hero-orbit { width:min(46vw,74svh); left:calc(50% + 23vw*var(--side)); top:53%; }
+}
+@media(max-width:365px) {
+  main:has(#inicio[data-active=true]) ~ [data-floating=brochure],
+  main:has(#inicio[data-active=true]) ~ [data-floating=contact] [data-floating=chat] {
+    width:46px; height:46px; justify-content:center; padding:0;
+  }
+  main:has(#inicio[data-active=true]) ~ [data-floating=brochure] > span:last-child,
+  main:has(#inicio[data-active=true]) ~ [data-floating=contact] [data-floating=chat] > span:last-child { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .hero-optics canvas, .hero-ray, .hero-partners .animate-marquee { animation:none; }
+  .hero-ray { display:none; }
+}
