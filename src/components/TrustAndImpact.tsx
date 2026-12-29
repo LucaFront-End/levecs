@@ -485,7 +485,7 @@ function ImpactPanels({ activeCity, setSelectedCity }: {
             </div>
 
             <div className="my-2">
-              <CoverageMap active={activeCity} />
+              <CoverageMap active={activeCity} onSelect={setSelectedCity} />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
