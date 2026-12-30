@@ -7,17 +7,23 @@
   top:calc(50% + var(--lift));
   transform:translate(-50%,-50%);
 }
-.hero-orbit::before {
+.hero-trigger {
+  --side: 1; --lift: 0svh;
+  pointer-events:auto; z-index:11; border-radius:50%; cursor:pointer;
+  transform:translate(-50%,-50%) scale(.83);
+}
+.hero-trigger:focus-visible { outline:2px solid #0057e1; outline-offset:8px; }
+.hero-orbit:not(.hero-trigger)::before {
   content:"";position:absolute;inset:-8%;
   background:radial-gradient(ellipse at 51% 52%,#c7e5ffad 2%,#d7eaff78 31%,#deeaff36 48%,transparent 66%);
 }
 .hero-optics,.hero-optics canvas { width:100%;height:100%;position:absolute;inset:0; }
-.hero-traces { position:absolute; inset:0; width:100%; height:100%; overflow:visible; opacity:.54; }
-.hero-ray { animation: levecs-ray 4s ease-in-out infinite; }
-@keyframes levecs-ray {
-  0% { stroke-dashoffset:-12; opacity:0; }
-  24% { opacity:.86; }
-  84%,100% { stroke-dashoffset:-95; opacity:0; }
+.hero-traces { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.hero-ray { transform-origin: center; animation: levecs-ray 13s linear infinite; }
+@keyframes levecs-ray { to { transform:rotate(360deg); } }
+.hero-shield-shadow {
+  position:absolute; left:27%; width:46%; top:81%; height:7%;
+  background:radial-gradient(ellipse, #1c4a9f45, #335eac1f 36%, transparent 70%);
 }
 .hero-optics canvas { animation: optical-intro .74s cubic-bezier(.2,.8,.3,1) both; }
 @keyframes optical-intro {
@@ -40,9 +46,9 @@
     left:50%;
   }
 }
-@media(max-width:1023px) and (max-height:740px) {
+@media(max-width:1023px) and (max-height:810px) {
   .hero-orbit { width:min(81vw,35svh);top:calc(28svh + var(--lift)*.46); }
-  .hero-layers > div:first-child { margin-top:3px; }
+  .hero-layers > div:first-child > div > div:first-child > span { display:none; }
   .hero-layers a > div:last-child { padding-block:6px; }
   .hero-layers > div:first-child > div > div:first-child { margin-bottom:6px; }
   #inicio .hero-partners { padding-top:0; padding-bottom:70px; }
@@ -54,14 +60,17 @@
   #inicio .hero-actions { margin-top:16px; gap:8px; }
   .hero-actions > :is(a,button) { font-size:11px; }
   .hero-actions > button { padding:6px 6px 6px 11px; gap:5px; }
-  .hero-layers > div:first-child > div > div:first-child > span { font-size:9px; letter-spacing:.16em; }
   .hero-layers h2 { font-size:18px; }
   .hero-layers a > div:last-child { padding:5px 12px; }
   .hero-layers a p { font-size:13px; }
-  .hero-layers a p:last-child { display:none; }
+  .hero-layers a p:last-child { font-size:11px; }
+}
+@media(max-width:1023px) and (max-height:705px) {
+  #inicio .hero-layers { padding-top:40svh; padding-bottom:70px; }
+  #inicio .hero-partners { display:none; }
+  .hero-layers a p:last-child { font-size:11px; }
 }
 @media(max-width:1023px) and (max-height:585px) {
-  #inicio .hero-partners { display:none; }
   #inicio .hero-opening { padding-bottom:62px; }
   .hero-orbit { width:30svh; top:calc(29svh + var(--lift)*.46); }
 }

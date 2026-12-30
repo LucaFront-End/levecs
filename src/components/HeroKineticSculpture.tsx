@@ -9,9 +9,6 @@ interface HeroKineticSculptureProps {
   activeLayer: number | null;
 }
 
-const restHeight = [-.03,-.515,-.97];
-const separation = [.63,.06,-.65];
-
 export function HeroKineticSculpture({scrollProgress, activeLayer}: HeroKineticSculptureProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [fallback, setFallback] = useState(false);
@@ -43,7 +40,7 @@ export function HeroKineticSculpture({scrollProgress, activeLayer}: HeroKineticS
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-2.26,2.26,2.26,-2.26,.1,30);
     camera.position.z = 10;
-    const {root,layers,tick,focus: light,dispose} = buildAssembly();
+    const {root,tick,focus: light,dispose} = buildAssembly();
     scene.add(root);
     const canvas = renderer.domElement;
     container.appendChild(canvas);
@@ -70,21 +67,15 @@ export function HeroKineticSculpture({scrollProgress, activeLayer}: HeroKineticS
       if (still) mouse.set(0,0);
       else mouse.lerp(target, 1 - Math.exp(-dt*5));
       const split = smoothstep(scrollProgress.get(), .20,.61);
-      const tilt = .485 + mouse.y*.065 - .104*split;
-      const yaw = -.68 + .05*Math.sin(time*.43) + mouse.x*.16 - .17*split;
+      const tilt = -.115 + mouse.y*.072 + .03*split;
+      const yaw = -.43 + .045*Math.sin(time*.6) + mouse.x*.12 + .04*split;
       root.rotation.set(tilt,yaw,0);
-      root.position.y = -.025 - split*.074 + .018*Math.sin(time*1.1);
-      root.scale.setScalar(lerp(1,desktop.matches ? .66 : .60,split));
-
-      for (let i=0;i<3;i++) {
-        const isFocused = focus.current === i;
+      root.position.set(.048*(1-split),.03*Math.sin(time*1.24),0);
+      for (let i=0;i<light.length;i++) {
         const amount = light[i];
-        amount.value = lerp(amount.value, isFocused ? 1 : 0, still ? 1 : 1 - Math.exp(-dt*10));
-        layers[i].scale.setScalar(1+.064*amount.value);
-        layers[i].position.y = restHeight[i] + separation[i]*split;
+        amount.value = lerp(amount.value, focus.current === i ? 1 : 0, still ? 1 : 1 - Math.exp(-dt*10));
       }
-
-      tick(time,split,yaw,tilt);
+      tick(time,split);
       renderer.render(scene,camera);
       if (!still) request();
     }
@@ -94,7 +85,7 @@ export function HeroKineticSculpture({scrollProgress, activeLayer}: HeroKineticS
     }
     const resize = new ResizeObserver(() => {
       const w = Math.max(1,container.clientWidth);
-      const resolution = Math.min(1440, Math.ceil(w * Math.min(2.5,Math.max(1.68,window.devicePixelRatio))));
+      const resolution = Math.min(1280, Math.ceil(w * Math.min(2.5,Math.max(1.45,window.devicePixelRatio))));
       if (canvas.width !== resolution) renderer.setSize(resolution,resolution,false);
       request();
     });
@@ -134,6 +125,7 @@ export function HeroKineticSculpture({scrollProgress, activeLayer}: HeroKineticS
     <motion.div aria-hidden="true" className="hero-orbit"
       style={{'--side':offset, '--lift':lift} as MotionStyle}>
       <motion.div className="absolute inset-0" style={{opacity:traces}}><OpticalTraces /></motion.div>
+      <motion.div className="hero-shield-shadow" style={{opacity:assembled}} />
       <div className="hero-optics" ref={stage} />
       {fallback && <>
         <motion.img src="/assets/isometric/levecs-orbit.webp" style={{opacity:assembled}}

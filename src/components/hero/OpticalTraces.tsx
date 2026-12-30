@@ -1,38 +1,45 @@
 import { memo } from 'react';
+import { Fingerprint, RectangleEllipsis } from 'lucide-react';
 
-// Los trazos se desvanecen antes de la apertura para dejar libre el segundo panel.
 export const OpticalTraces = memo(function OpticalTraces() {
   return (
-    <svg viewBox="0 0 1000 1000" className="hero-traces" aria-hidden="true" fill="none">
+    <svg viewBox="0 0 600 600" className="hero-traces" aria-hidden="true" fill="none">
       <defs>
-        <linearGradient id="levecs-rays" x1="0" x2="1">
-          <stop stopColor="#4598ff" stopOpacity="0" />
-          <stop offset=".4" stopColor="#75aaf6" stopOpacity=".6" />
-          <stop offset="1" stopColor="#6592ff" stopOpacity=".96" />
+        <linearGradient id="levecs-ring" x1="0" x2="1" y1="0" y2="1">
+          <stop stopColor="#003dcc" />
+          <stop offset=".54" stopColor="#0078f4" />
+          <stop offset="1" stopColor="#003abd" />
         </linearGradient>
       </defs>
-      {[false,true].map(flip=>(
-        <g key={String(flip)} transform={flip ? 'translate(1000 -28) scale(-1 1)' : undefined}>
-          {[0,1,2,3,4,5].map((i)=>{
-            const x = 28 + i*26;
-            const y = 784 + i*19;
-            const path = `M-139 ${y-29} H${x-56} l56 29 h${94+i*4} l207 -104`;
-            return (
-              <g key={i}>
-                <path d={path} stroke="url(#levecs-rays)" strokeWidth="1.2" />
-                {i%2 === 0 && <>
-                  <circle cx={x+94+i*4} cy={y} r="4.2" fill="#6aafff" />
-                  <path d={path} className="hero-ray" stroke="#3079ff" strokeWidth="2.5" strokeLinecap="round"
-                    pathLength="100" strokeDasharray="5 95" style={{animationDelay: `-${i*.7 + (flip?1.2:0)}s`}} />
-                </>}
-              </g>
-            );
-          })}
-          {[0,1,2].map(i=>
-            <path key={i} d={`M-95 ${464+i*26}h142l285 145`} stroke="url(#levecs-rays)" strokeWidth="1.4" />
-          )}
-        </g>
-      ))}
+      <g stroke="url(#levecs-ring)" strokeLinecap="round">
+        <circle cx="300" cy="300" r="246" strokeWidth="5" pathLength="360"
+          strokeDasharray="66 14 46 6 82 6 48 13 72 7" transform="rotate(-22 300 300)" />
+        <circle cx="300" cy="300" r="225" strokeWidth="3" pathLength="360"
+          strokeDasharray="45 108 69 67 38 33" transform="rotate(84 300 300)" />
+        <circle cx="300" cy="300" r="256" strokeWidth="1.5" pathLength="360"
+          strokeDasharray="55 117 96 92" opacity=".46" />
+      </g>
+      <g fill="#0057df">
+        <circle cx="300" cy="54" r="8" />
+        <circle cx="77" cy="404" r="8" />
+        <circle cx="543" cy="338" r="5" />
+        <circle cx="284" cy="546" r="5" />
+      </g>
+      <g className="hero-ray">
+        <circle cx="300" cy="300" r="246" pathLength="360" stroke="#55ddff"
+          strokeWidth="5" strokeLinecap="round" strokeDasharray="12 348" transform="rotate(10 300 300)" />
+        <circle cx="542" cy="342" r="8" fill="#0057e1" stroke="white" strokeWidth="2" />
+      </g>
+      <g transform="translate(135 118)">
+        <circle r="36" fill="#f8fbff" />
+        <circle r="31" fill="url(#levecs-ring)" />
+        <RectangleEllipsis x="-18" y="-18" size={36} color="white" strokeWidth={1.65} />
+      </g>
+      <g transform="translate(485 462)">
+        <circle r="52" fill="#f8fbff" />
+        <circle r="46" fill="url(#levecs-ring)" />
+        <Fingerprint x="-37" y="-37" size={74} color="white" strokeWidth={1.4} />
+      </g>
     </svg>
   );
 });

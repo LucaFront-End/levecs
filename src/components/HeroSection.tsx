@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Cloud, LockKeyhole, Network } from 'lucide-react';
 import { PARTNERS } from '../data/levecsContent';
 import { RouterLink } from '../lib/router';
 import './hero/hero.css';
@@ -13,26 +13,29 @@ interface HeroSectionProps {
   onOpenContact: () => void;
 }
 
-const EXPLODED_STRATA = [
+const SHIELD_LAYERS = [
   {
     layerIndex: 0,
-    code: '01 · ESTRATO SUPERIOR',
+    icon: LockKeyhole,
+    code: 'CAPA 01 · PROTECCIÓN',
     title: 'Ciberseguridad MSSP 360°',
-    detail: 'Monitoreo de amenazas y respuesta a incidentes desde el CyberSOC.',
+    detail: 'Detectamos y frenamos amenazas las 24 horas.',
     to: '/servicios/ciberseguridad-mssp',
   },
   {
     layerIndex: 1,
-    code: '02 · NÚCLEO CENTRAL',
+    icon: Cloud,
+    code: 'CAPA 02 · INFRAESTRUCTURA',
     title: 'Levecs Cloud & Hiperconvergencia',
-    detail: 'Cargas críticas en nube privada LV-CLOUD, AWS, Azure y clusters HCI.',
+    detail: 'Alojamos tus aplicaciones en la nube.',
     to: '/servicios/cloud-infraestructura',
   },
   {
     layerIndex: 2,
-    code: '03 · MALLA BASE',
+    icon: Network,
+    code: 'CAPA 03 · CONECTIVIDAD',
     title: 'Redes, Conectividad & NOC 24×7',
-    detail: 'Trazabilidad óptica y continuidad ininterrumpida de extremo a extremo.',
+    detail: 'Conectamos tus sedes y monitoreamos la red.',
     to: '/servicios/redes-telecom',
   },
 ];
@@ -57,7 +60,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
   });
 
   // En vertical la pieza se mantiene arriba, así que se puede presentar
-  // cada estrato en cuanto se abre, sin esperar al desplazamiento lateral.
+  // cada capa en cuanto se abre, sin esperar al desplazamiento lateral.
   const exit = stacked ? .27 : .21;
   const enter = stacked ? .27 : .54;
   const shown = stacked ? .44 : .7;
@@ -200,6 +203,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
           </div>
         </motion.div>
 
+        <motion.button
+          type="button"
+          className="hero-orbit hero-trigger"
+          aria-label="Abrir las tres capas del escudo"
+          onClick={openLayers}
+          style={{ visibility: cueVisibility }}
+        />
+
         {/* ===================================================================
             ACT 2: Exploded 3-Strata Breakdown + Integrated Partner Logos Dock
            =================================================================== */}
@@ -220,13 +231,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
                   Construyendo tus defensas digitales
                 </span>
                 <h2 className="mt-1 font-display text-xl font-light tracking-[-0.03em] text-[#070B14] sm:text-2xl lg:text-[1.85rem]">
-                  Una arquitectura en{' '}
-                  <span className="font-serif italic text-[#0057E1]">tres estratos.</span>
+                  Un escudo en{' '}
+                  <span className="font-serif italic text-[#0057E1]">tres capas.</span>
                 </h2>
               </div>
 
               <div className="space-y-2 sm:space-y-2.5">
-                {EXPLODED_STRATA.map((stratum) => {
+                {SHIELD_LAYERS.map((stratum) => {
                   const isActive = hoveredLayer === stratum.layerIndex;
                   return (
                     <RouterLink
@@ -239,21 +250,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
                       onBlur={() => setHoveredLayer(null)}
                       className="group flex items-center gap-3.5"
                     >
-                      <div className="hidden items-center lg:flex">
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
-                            isActive
-                              ? 'scale-125 bg-[#0057E1] shadow-[0_0_10px_#0057E1]'
-                              : 'bg-slate-300 group-hover:bg-[#0057E1]'
-                          }`}
-                        />
-                        <span
-                          className={`h-px transition-all duration-300 ${
-                            isActive
-                              ? 'w-9 bg-[#0057E1]'
-                              : 'w-6 bg-slate-300 group-hover:w-9 group-hover:bg-[#0057E1]'
-                          }`}
-                        />
+                      <div className="hidden items-center lg:flex" aria-hidden="true">
+                        <stratum.icon className="h-5 w-5 text-[#0057E1]" strokeWidth={1.6} />
+                        <span className="ml-2 h-px w-6 bg-slate-300 transition-colors group-hover:bg-[#0057E1]" />
                       </div>
 
                       <div
@@ -272,7 +271,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
                         <p className="mt-0.5 font-display text-sm font-medium tracking-[-0.015em] text-[#070B14] sm:text-[15.5px]">
                           {stratum.title}
                         </p>
-                        <p className="mt-0.5 line-clamp-1 text-xs font-light text-slate-500 sm:line-clamp-none">
+                        <p className="mt-0.5 text-xs font-light leading-snug text-slate-600">
                           {stratum.detail}
                         </p>
                       </div>
@@ -310,15 +309,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
           </div>
         </motion.div>
 
-        {/* Minimalist Act 1 Scroll Cue */}
         <motion.button
           type="button"
           onClick={openLayers}
+          tabIndex={-1}
           style={{ opacity: cueOpacity, visibility: cueVisibility }}
           className="absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-slate-500 hover:text-[#0057E1] focus-visible:outline-blue-600 lg:flex"
         >
           <span className="font-mono text-[9px] uppercase tracking-[0.28em]">
-            Desglosar estratos
+            Explorar las tres capas
           </span>
           <div className="h-7 w-px overflow-hidden bg-slate-200">
             <motion.div
