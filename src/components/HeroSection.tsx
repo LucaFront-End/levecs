@@ -152,14 +152,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
               transition={{ duration: 0.9, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
               className="mt-4 font-display text-[clamp(2.25rem,4.5vw,4.6rem)] font-light leading-[1.04] tracking-[-0.04em] text-[#070B14] lg:mt-6"
             >
-              Defensa{' '}
-              <span className="font-serif italic font-normal tracking-[-0.01em] text-[#0057E1]">
-                silenciosa.
-              </span>
+              Ciberseguridad{' '}
               <br />
-              Operación{' '}
+              <span className="font-serif italic font-normal tracking-[-0.01em] text-[#0057E1]">
+                a la medida
+              </span>{' '}
+              <br className="hero-title-break" />
+              de tu{' '}
               <span className="font-serif italic font-normal tracking-[-0.01em] text-[#070B14]">
-                infinita.
+                empresa.
               </span>
             </motion.h1>
 
@@ -167,10 +168,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenContact }) => {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-4 max-w-[25rem] text-sm font-light leading-[1.68] text-slate-500 sm:text-[15px] lg:mt-5"
+              className="mt-4 max-w-[25rem] text-pretty text-sm font-light leading-[1.68] text-slate-500 sm:text-[15px] lg:mt-5"
             >
-              Un escudo activo de ciberseguridad 24/7 protegiendo tu núcleo cloud y tu
-              red crítica para que nada detenga tu negocio.
+              Soluciones integrales de ciberseguridad diseñadas a la medida de tu empresa para
+              proteger tu información, infraestructura y continuidad operativa 24/7.
             </motion.p>
 
             <motion.div
